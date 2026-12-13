@@ -9,24 +9,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isPrimaryPressed
+import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import ru.smak.fractal05_405_2026.domain.AlgebraicFractal
 import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
-import ru.smak.fractal05_405_2026.ui.rendering.FractalPainter
-import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
+import ru.smak.fractal05_405_2026.ui.viewmodels.FractalViewModel
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun App(
-    viewModel: MainViewModel,
+    viewModel: FractalViewModel,
     painter: ComposableFractalPainter,
 ) {
     MaterialTheme {
@@ -39,25 +35,41 @@ fun App(
         ) {
             with(painter) {
                 drawScope = this@Canvas
-                paint(viewModel.plane)
+                paint(viewModel.plane, viewModel.currentRenderConfig)
             }
         }
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(8.dp)
-                .onPointerEvent(PointerEventType.Press) {
-                    viewModel.showSelection = true
-                    viewModel.addSelectionPoint(it.changes.first().position)
-                }
-                .onPointerEvent(PointerEventType.Release) {
-                    viewModel.showSelection = false
-                    viewModel.clearSelection()
-                }
-                .onPointerEvent(PointerEventType.Move) {
-                    if (viewModel.showSelection) {
-                        viewModel.addSelectionPoint(it.changes.first().position)
+                .onPointerEvent(PointerEventType.Press) { event ->
+                    val pos = event.changes.first().position
+                    if (event.buttons.isSecondaryPressed) {
+                        viewModel.startPan(pos)
+                    } else if (event.buttons.isPrimaryPressed) {
+                        viewModel.showSelection = true
+                        viewModel.startSelection(pos)
                     }
+                }
+                .onPointerEvent(PointerEventType.Move) { event ->
+                    val pos = event.changes.first().position
+                    when {
+                        event.buttons.isSecondaryPressed -> viewModel.pan(pos)
+                        viewModel.showSelection -> viewModel.addSelectionPoint(pos)
+                    }
+                }
+                .onPointerEvent(PointerEventType.Release) { event ->
+                    val pos = event.changes.first().position
+                    if (!event.buttons.isSecondaryPressed) {
+                        viewModel.endPan()
+                    }
+                    if (viewModel.showSelection && !event.buttons.isPrimaryPressed) {
+                        viewModel.showSelection = false
+                        viewModel.finishSelection(pos)
+                    }
+                }
+                .onPointerEvent(PointerEventType.Exit) {
+                    viewModel.endPan()
                 }
                 .clipToBounds()
         ) {
