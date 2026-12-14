@@ -43,7 +43,11 @@ class Rect private constructor(
         }
 
     val isDefined: Boolean
-        get() = point1 != null && point2 != null
+        get() = point1 != null && point2 != null &&
+                (point1.x - point2.x).absoluteValue + (point1.y - point2.y).absoluteValue >= 30f
+
+    val point: Offset? // для отслеживание клика
+        get() = point1
 
     fun addPoint(point: Offset) : Rect {
         if (point1 == null) return Rect(point, null)

@@ -10,12 +10,15 @@ kotlin {
         commonMain.dependencies {
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
-            implementation(libs.compose.material3)
+            api(libs.compose.material3)
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources)
             implementation(libs.compose.uiToolingPreview)
             api(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation("io.github.vinceglb:filekit-dialogs-compose:0.17.0")
+            implementation(libs.jcodec)
+            implementation(libs.jcodec.javase)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
