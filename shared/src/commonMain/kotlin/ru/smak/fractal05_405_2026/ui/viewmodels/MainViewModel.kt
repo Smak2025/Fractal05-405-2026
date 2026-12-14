@@ -46,7 +46,7 @@ class MainViewModel: ViewModel() {
         if (point == last) return
 
         if (!panSaved) {
-            cancelAction.save(plane)
+            cancelAction.save(base)
             panSaved = true
         }
 
@@ -84,7 +84,7 @@ class MainViewModel: ViewModel() {
             val xMax = Converter.xScrToCrt(selectionRect.bottomRight!!.x, plane)
             val yMin = Converter.yScrToCrt(selectionRect.bottomRight!!.y, plane)
 
-            cancelAction.save(plane)
+            cancelAction.save(base)
             base = base.copy(xMin, xMax, yMin, yMax)
             plane = base.expandToRatio(plane.width.toDouble() / plane.height)
                 .copy(width = plane.width, height = plane.height)
@@ -96,11 +96,12 @@ class MainViewModel: ViewModel() {
     private val cancelAction = Task6CancelAction()
 
     fun undo() {
-        val previous = cancelAction.undo() ?: return   // если пусто, то ничего не делаем
-        plane = previous.copy(
-            width = plane.width,
-            height = plane.height
-        ) // на основе копии previous создаётся новое окно с новыми размерами окна
+        val previous = cancelAction.undo() ?: return // если пусто, то ничего не делаем
+        base = previous.copy()
+        onCanvasSizeChange(
+            IntSize(plane.width, plane.height)
+        )
+        //// на основе копии previous создаётся новое окно с новыми размерами окна
     }
     fun selectJuliaPoint(pos: Offset) {
         juliaPoint = Complex(
